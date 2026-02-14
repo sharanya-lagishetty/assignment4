@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>6x6 Sudoku Solver</title>
+
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    text-align: center;
+    margin-top: 30px;
+  }
+
+  table {
+    margin: auto;
+    border-collapse: collapse;
+  }
+
+  td {
+    border: 1px solid #000;
+  }
+
+  input {
+    width: 40px;
+    height: 40px;
+    text-align: center;
+    font-size: 18px;
+    border: none;
+  }
+
+  /* Thicker borders for sub-grids */
+  tr:nth-child(2), tr:nth-child(4) {
+    border-bottom: 3px solid black;
+  }
+
+  td:nth-child(3) {
+    border-right: 3px solid black;
+  }
+
+  button {
+    margin: 15px;
+    padding: 8px 16px;
+    font-size: 16px;
+    cursor: pointer;
+  }
+</style>
+</head>
+
+<body>
+
+<h2>6 × 6 Sudoku Solver</h2>
+
+<table id="sudoku">
+  <!-- 6 rows -->
+  <script>
+    for (let i = 0; i < 6; i++) {
+      document.write("<tr>");
+      for (let j = 0; j < 6; j++) {
+        document.write("<td><input type='number' min='1' max='6'></td>");
+      }
+      document.write("</tr>");
+    }
+  </script>
+</table>
+
+<button onclick="solveSudoku()">Solve</button>
+<button onclick="clearGrid()">Clear</button>
+
+<script>
+  function getGrid() {
+    const inputs = document.querySelectorAll("input");
+    let grid = [];
+    for (let i = 0; i < 6; i++) {
+      grid[i] = [];
+      for (let j = 0; j < 6; j++) {
+        let value = inputs[i * 6 + j].value;
+        grid[i][j] = value === "" ? 0 : parseInt(value);
+      }
+    }
+    return grid;
+  }
+
+  function setGrid(grid) {
+    const inputs = document.querySelectorAll("input");
+    for (let i = 0; i < 6; i++) {
+      for (let j = 0; j < 6; j++) {
+        inputs[i * 6 + j].value = grid[i][j] === 0 ? "" : grid[i][j];
+      }
+    }
+  }
+
+  function isValid(grid, row, col, num) {
+    for (let x = 0; x < 6; x++) {
+      if (grid[row][x] === num || grid[x][col] === num) {
+        return false;
+      }
+    }
+
+    let startRow = row - row % 2;
+    let startCol = col - col % 3;
+
+    for (let i = 0; i < 2; i++) {
+      for (let j = 0; j < 3; j++) {
+        if (grid[startRow + i][startCol + j] === num) {
+          return false;
+        }
+      }
+    }
+    return true;
+  }
+
+  function solve(grid) {
+    for (let row = 0; row < 6; row++) {
+      for (let col = 0; col < 6; col++) {
+        if (grid[row][col] === 0) {
+          for (let num = 1; num <= 6; num++) {
+            if (isValid(grid, row, col, num)) {
+              grid[row][col] = num;
+              if (solve(grid)) return true;
+              grid[row][col] = 0;
+            }
+          }
+          return false;
+        }
+      }
+    }
+    return true;
+  }
+
+  function solveSudoku() {
+    let grid = getGrid();
+    if (solve(grid)) {
+      setGrid(grid);
+    } else {
+      alert("No solution exists!");
+    }
+  }
+
+  function clearGrid() {
+    document.querySelectorAll("input").forEach(input => input.value = "");
+  }
+</script>
+
+</body>
+</html>
